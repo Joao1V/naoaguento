@@ -1,5 +1,6 @@
 import type { NextAuthOptions } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
+import { IS_PRODUCTION, PREFIX_COOKIE_NAME, SESSION_MAX_AGE } from '@/constants/env';
 import { AuthenticationService } from '@/services/authentication';
 
 export const authOptions: NextAuthOptions = {
@@ -35,6 +36,7 @@ export const authOptions: NextAuthOptions = {
 
    session: {
       strategy: 'jwt',
+      maxAge: SESSION_MAX_AGE,
    },
    pages: {
       signIn: '/login',
@@ -57,6 +59,34 @@ export const authOptions: NextAuthOptions = {
          session.user = token.user;
          session.token = token.access?.token || token.user?.access?.token;
          return session;
+      },
+   },
+   cookies: {
+      sessionToken: {
+         name: `${PREFIX_COOKIE_NAME}.session-token`,
+         options: {
+            httpOnly: true,
+            sameSite: 'lax',
+            path: '/',
+            secure: IS_PRODUCTION,
+         },
+      },
+      callbackUrl: {
+         name: `${PREFIX_COOKIE_NAME}.callback-url`,
+         options: {
+            sameSite: 'lax',
+            path: '/',
+            secure: IS_PRODUCTION,
+         },
+      },
+      csrfToken: {
+         name: `${PREFIX_COOKIE_NAME}.csrf-token`,
+         options: {
+            httpOnly: true,
+            sameSite: 'lax',
+            path: '/',
+            secure: IS_PRODUCTION,
+         },
       },
    },
 };

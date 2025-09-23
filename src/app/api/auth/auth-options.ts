@@ -1,0 +1,62 @@
+import type { NextAuthOptions } from 'next-auth';
+import CredentialsProvider from 'next-auth/providers/credentials';
+import { AuthenticationService } from '@/services/authentication';
+
+export const authOptions: NextAuthOptions = {
+   providers: [
+      CredentialsProvider({
+         name: 'Credentials',
+         id: 'credentials',
+
+         credentials: {
+            login: { label: 'Login', type: 'text' },
+            password: { label: 'Password', type: 'password' },
+         },
+         async authorize(credentials) {
+            if (!credentials?.login || !credentials?.password) return null;
+            try {
+               const res = await AuthenticationService.login(credentials);
+
+               if (!res?.executed || !res?.userIdentified || !res?.object) {
+                  return null;
+               }
+
+               return {
+                  ...res.object,
+                  access: { token: res.userToken || res.object?.access?.token },
+               };
+            } catch (err) {
+               return null;
+            }
+         },
+      }),
+   ],
+   secret: process.env.NEXTAUTH_SECRET,
+
+   session: {
+      strategy: 'jwt',
+   },
+   pages: {
+      signIn: '/login',
+   },
+   callbacks: {
+      async jwt({ token, user }) {
+         // On sign in, persist the complete user
+         if (user) {
+            token.user = user;
+            // Optional: also expose a flat token for convenience
+            const accessToken = user?.access?.token;
+            if (accessToken) {
+               token.access = { token: accessToken };
+            }
+         }
+         return token as any;
+      },
+      async session({ session, token }) {
+         // Attach user and token to the session
+         session.user = token.user;
+         session.token = token.access?.token || token.user?.access?.token;
+         return session;
+      },
+   },
+};

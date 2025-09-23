@@ -10,8 +10,16 @@ export async function middleware(req: NextRequest) {
       return NextResponse.next();
    }
 
-   // Allow login page
+   // If user is authenticated, redirect away from login to dashboard
    if (pathname.startsWith('/login')) {
+      const token = await getToken({
+         req,
+         secret: process.env.NEXTAUTH_SECRET,
+         cookieName: `${PREFIX_COOKIE_NAME}.session-token`,
+      });
+      if (token) {
+         return NextResponse.redirect(new URL('/painel/dashboard', req.url));
+      }
       return NextResponse.next();
    }
 
@@ -32,4 +40,4 @@ export async function middleware(req: NextRequest) {
    return NextResponse.next();
 }
 
-export const config = { matcher: ['/painel/:path*'] };
+export const config = { matcher: ['/painel/:path*', '/login'] };

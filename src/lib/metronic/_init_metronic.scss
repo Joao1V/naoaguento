@@ -1,0 +1,14 @@
+
+@import "./keenicons/duotone/style";
+@import "./keenicons/solid/style";
+@import "./keenicons/outline/style";
+
+@import "@fortawesome/fontawesome-free/css/all.min.css";
+@import "bootstrap-icons/font/bootstrap-icons.css";
+
+@import './sass/style';
+@import "./sass/my-scss/skeleton";
+
+.dropdown-toggle::after {
+  display: none !important;
+}

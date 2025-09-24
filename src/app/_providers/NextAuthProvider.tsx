@@ -1,7 +1,7 @@
 'use client';
-import { Session, User } from 'next-auth';
+import { type Session, User } from 'next-auth';
 import { SessionProvider } from 'next-auth/react';
-import { ReactNode, useEffect } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
 import { saveToken } from '@/lib/api/utils/token';
 
 type NextAuthProviderProps = {
@@ -10,12 +10,13 @@ type NextAuthProviderProps = {
 };
 export function NextAuthProvider(props: NextAuthProviderProps) {
    const { children, session } = props;
+   const savedTokenRef = useRef(false);
 
-   useEffect(() => {
-      if (session?.token) {
-         saveToken(session.token);
-      }
-   }, [session?.token]);
+   if (session?.token && !savedTokenRef.current) {
+      saveToken(session?.token);
+      savedTokenRef.current = true;
+   }
+
    return (
       <SessionProvider session={session} refetchOnWindowFocus={false}>
          {children}

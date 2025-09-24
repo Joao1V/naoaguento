@@ -1,43 +1,47 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { getToken } from 'next-auth/jwt';
-import { PREFIX_COOKIE_NAME } from '@/constants/env';
+import { NextResponse } from 'next/server';
+import { withAuth } from 'next-auth/middleware';
+import { COOKIE_NAME_LAST_MONITORED_COMPANY } from '@/app/api/helpers/constants';
+import { hasActiveSession } from '@/app/api/helpers/utils';
 
-export async function middleware(req: NextRequest) {
-   const { pathname, search } = req.nextUrl;
+const middleware = withAuth(
+   (req) => {
+      const { pathname } = req.nextUrl;
 
-   // Always allow NextAuth routes
-   if (pathname.startsWith('/api/auth')) {
-      return NextResponse.next();
-   }
-
-   // If user is authenticated, redirect away from login to dashboard
-   if (pathname.startsWith('/login')) {
-      const token = await getToken({
-         req,
-         secret: process.env.NEXTAUTH_SECRET,
-         cookieName: `${PREFIX_COOKIE_NAME}.session-token`,
-      });
-      if (token) {
-         return NextResponse.redirect(new URL('/painel/dashboard', req.url));
+      if (pathname === '/painel' || pathname === '/painel/') {
+         const identifier = req.cookies.get(COOKIE_NAME_LAST_MONITORED_COMPANY)?.value;
+         if (identifier) {
+            const url = req.nextUrl.clone();
+            url.pathname = `/painel/${identifier}/dashboard`;
+            return NextResponse.redirect(url);
+         }
       }
-      return NextResponse.next();
-   }
 
-   // Protect /painel/*
-   if (pathname.startsWith('/painel')) {
-      const token = await getToken({
-         req,
-         secret: process.env.NEXTAUTH_SECRET,
-         cookieName: `${PREFIX_COOKIE_NAME}.session-token`,
-      });
-      if (!token) {
-         const loginUrl = new URL('/login', req.url);
-         loginUrl.searchParams.set('callbackUrl', `${pathname}${search || ''}`);
-         return NextResponse.redirect(loginUrl);
+      if (pathname === '/login' || pathname === '/login/') {
+         const identifier = req.cookies.get(COOKIE_NAME_LAST_MONITORED_COMPANY)?.value;
+         if (identifier && hasActiveSession(req)) {
+            const url = req.nextUrl.clone();
+            url.pathname = `/painel/${identifier}/dashboard`;
+            return NextResponse.redirect(url);
+         }
       }
-   }
 
-   return NextResponse.next();
-}
+      return NextResponse.next();
+   },
+   {
+      callbacks: {
+         authorized: ({ req }) => {
+            const pathname = req.nextUrl.pathname;
+            if (pathname === '/painel' || pathname.startsWith('/painel/')) {
+               return hasActiveSession(req);
+            }
+            return true;
+         },
+      },
+   },
+);
 
-export const config = { matcher: ['/painel/:path*', '/login'] };
+export default middleware;
+
+export const config = {
+   matcher: ['/painel/:path*', '/login', '/login/'],
+};

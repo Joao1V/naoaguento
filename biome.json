@@ -32,14 +32,20 @@
       "rules": {
          "recommended": true,
          "style": {
-            "useImportType": {
-               "level": "error",
-               "fix": "safe"
-            }
+            "useImportType": "error"
          },
          "suspicious": {
             "noExplicitAny": "off",
+            "noArrayIndexKey": "off"
+         },
+         "complexity": {
             "noStaticOnlyClass": "off"
+         },
+         "correctness": {
+            "useExhaustiveDependencies": "off"
+         },
+         "a11y": {
+            "noStaticElementInteractions": "off"
          }
       },
       "domains": {

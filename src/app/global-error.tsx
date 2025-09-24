@@ -10,6 +10,11 @@ export default function GlobalError({
    reset: () => void;
 }) {
    useEffect(() => {
+      console.log('Global Error:', error);
+      console.log('Error message:', error.message);
+      console.log('Error stack:', error.stack);
+      console.log('Error digest:', error.digest);
+
       console.error('Global Error:', error);
       console.error('Error message:', error.message);
       console.error('Error stack:', error.stack);

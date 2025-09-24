@@ -7,16 +7,6 @@ const nextConfig: NextConfig = {
    compiler: {
       removeConsole: false,
    },
-   // Adicione estas configurações para debug
-   logging: {
-      fetches: {
-         fullUrl: true,
-      },
-   },
-   experimental: {
-      optimizeCss: true,
-      cssChunking: 'strict',
-   },
    images: {
       unoptimized: true,
       remotePatterns: [

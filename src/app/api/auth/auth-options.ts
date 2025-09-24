@@ -5,8 +5,17 @@ import { IS_PRODUCTION } from '@/constants/env';
 import { AuthenticationService } from '@/services/authentication';
 
 export const authOptions: NextAuthOptions = {
+   secret: process.env.NEXTAUTH_SECRET,
+   session: {
+      strategy: 'jwt',
+      maxAge: SESSION_MAX_AGE,
+   },
+   pages: {
+      signIn: '/login',
+   },
    providers: [
       CredentialsProvider({
+         type: 'credentials',
          name: 'Credentials',
          id: 'credentials',
 
@@ -20,7 +29,7 @@ export const authOptions: NextAuthOptions = {
                const res = await AuthenticationService.login(credentials);
 
                if (!res?.executed || !res?.userIdentified || !res?.object) {
-                  return null;
+                  throw new Error(res?.message || 'Ocorreu um erro desconhecido');
                }
 
                return {
@@ -28,20 +37,12 @@ export const authOptions: NextAuthOptions = {
                   access: { token: res.userToken || res.object?.access?.token },
                };
             } catch (err) {
-               return null;
+               throw err;
             }
          },
       }),
    ],
-   secret: process.env.NEXTAUTH_SECRET,
 
-   session: {
-      strategy: 'jwt',
-      maxAge: SESSION_MAX_AGE,
-   },
-   pages: {
-      signIn: '/login',
-   },
    callbacks: {
       async jwt({ token, user }) {
          // On sign in, persist the complete user
@@ -53,7 +54,7 @@ export const authOptions: NextAuthOptions = {
                token.access = { token: accessToken };
             }
          }
-         return token as any;
+         return token;
       },
       async session({ session, token }) {
          // Attach user and token to the session

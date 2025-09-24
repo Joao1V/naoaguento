@@ -1,7 +1,16 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
-   typedRoutes: true,
+   async redirects() {
+      return [
+         {
+            source: '/',
+            destination: '/login',
+            permanent: false, // ou true se for um redirecionamento permanente
+         },
+      ];
+   },
+   reactStrictMode: false,
    images: {
       unoptimized: true,
       remotePatterns: [

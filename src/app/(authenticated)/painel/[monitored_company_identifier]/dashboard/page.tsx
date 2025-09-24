@@ -21,7 +21,6 @@ export default function DashboardPage() {
                zIndex: 10,
             }}
          >
-            <div style={{ fontWeight: 600 }}>Painel • Dashboard</div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                <span style={{ color: '#555', fontSize: 14 }}>Olá, {userName}</span>
                <button
@@ -41,7 +40,6 @@ export default function DashboardPage() {
 
          <main style={{ padding: 16 }}>
             <h1 style={{ marginBottom: 8 }}>Dashboard</h1>
-            <p>Você está autenticado. Este é um placeholder do seu dashboard.</p>
          </main>
       </div>
    );

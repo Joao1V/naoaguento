@@ -15,7 +15,7 @@ frontend:
         - echo "AWS_BRANCH: $AWS_BRANCH"
         - echo "AWS_REGION: $AWS_REGION"
         - echo "=== Verificando variáveis do NextAuth ==="
-        - echo "NEXTAUTH_SECRET definida: $(if [ -n "$NEXTAUTH_SECRET" ]; then echo "SIM (comprimento: ${#NEXTAUTH_SECRET})"; else echo "NÃO"; fi)"
+        - echo "NEXTAUTH_SECRET: $NEXTAUTH_SECRET"
         - echo "NEXTAUTH_URL: $NEXTAUTH_URL"
         - echo "NEXTAUTH_URL_INTERNAL: $NEXTAUTH_URL_INTERNAL"
         - echo "=== Outras variáveis customizadas ==="

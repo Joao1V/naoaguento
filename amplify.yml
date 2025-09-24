@@ -3,20 +3,13 @@ frontend:
   phases:
     preBuild:
       commands:
-        - echo "=== Configurando Node.js 20 e pnpm via Corepack ==="
-        - npm install nvm
-        - npm install pnpm
-        - nvm install 20
         - nvm use 20
-        - node -v
-        - pnpm -v
-        - echo "=== Instalando dependências (frozen lockfile) ==="
-        - pnpm install --frozen-lockfile
+        - corepack enable
+        - corepack prepare pnpm@latest --activate
+        - pnpm install
     build:
       commands:
-        - echo "=== Iniciando build do Next.js (sem Turbopack) ==="
-        - pnpm exec next build
-        - echo "=== Build concluído com sucesso ==="
+        - pnpm run build
   artifacts:
     baseDirectory: .next
     files:
@@ -24,4 +17,5 @@ frontend:
   cache:
     paths:
       - node_modules/**/*
+      - .pnpm-store/**/*
       - .next/cache/**/*

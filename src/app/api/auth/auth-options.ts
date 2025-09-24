@@ -1,6 +1,7 @@
 import type { NextAuthOptions } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
-import { IS_PRODUCTION, PREFIX_COOKIE_NAME, SESSION_MAX_AGE } from '@/constants/env';
+import { NEXTAUTH_PREFIX_COOKIE_NAME, SESSION_MAX_AGE } from '@/app/api/helpers/constants';
+import { IS_PRODUCTION } from '@/constants/env';
 import { AuthenticationService } from '@/services/authentication';
 
 export const authOptions: NextAuthOptions = {
@@ -63,7 +64,7 @@ export const authOptions: NextAuthOptions = {
    },
    cookies: {
       sessionToken: {
-         name: `${PREFIX_COOKIE_NAME}.session-token`,
+         name: `${NEXTAUTH_PREFIX_COOKIE_NAME}.session-token`,
          options: {
             httpOnly: true,
             sameSite: 'lax',
@@ -72,7 +73,7 @@ export const authOptions: NextAuthOptions = {
          },
       },
       callbackUrl: {
-         name: `${PREFIX_COOKIE_NAME}.callback-url`,
+         name: `${NEXTAUTH_PREFIX_COOKIE_NAME}.callback-url`,
          options: {
             sameSite: 'lax',
             path: '/',
@@ -80,7 +81,7 @@ export const authOptions: NextAuthOptions = {
          },
       },
       csrfToken: {
-         name: `${PREFIX_COOKIE_NAME}.csrf-token`,
+         name: `${NEXTAUTH_PREFIX_COOKIE_NAME}.csrf-token`,
          options: {
             httpOnly: true,
             sameSite: 'lax',

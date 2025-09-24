@@ -1,7 +1,7 @@
-import axios, { AxiosError } from 'axios';
+import axios, { type AxiosError } from 'axios';
 import { API_BASE_URL_MAIN } from '@/constants/env';
 import { toastPromise } from './toast';
-import { ApiPromise, ErrorResponse, Options, RequestParams } from './types';
+import type { ApiPromise, ErrorResponse, Options, RequestParams } from './types';
 import { API_HEADER_MAIN, isClient } from './utils/constants';
 import { getToken } from './utils/token';
 

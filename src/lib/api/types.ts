@@ -9,8 +9,6 @@ declare module 'axios' {
 export type Options = {
    isDisableToast?: boolean;
    userToken?: string;
-   isNext?: boolean;
-   isClub?: boolean;
 };
 
 export type ApiResponse<T> = {
@@ -18,9 +16,8 @@ export type ApiResponse<T> = {
    executed: boolean;
    message: string;
    object: T;
-
    userIdentified?: boolean;
-   userToken: string | null;
+   userToken?: string | null;
 };
 
 export type ApiPromise<T> = Promise<ApiResponse<T>>;
@@ -47,7 +44,7 @@ export type ErrorResponse = {
    formatted_errors?: FormattedErrors;
 };
 
-export type PaginatedObject<T> = {
+export type PaginatedData<T> = {
    current_page: number;
    data: T;
    first_page_url: string;
@@ -65,13 +62,6 @@ export type PaginatedObject<T> = {
    prev_page_url: string | null;
    to: number;
    total: number;
-};
-
-export type PaginateResponse<T> = {
-   HTTPStatus: number;
-   executed: boolean;
-   message: string;
-   object: PaginatedObject<T>;
 };
 
 export type FormattedErrors = {

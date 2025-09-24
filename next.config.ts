@@ -2,15 +2,6 @@ import { withSentryConfig } from '@sentry/nextjs';
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
-   async redirects() {
-      return [
-         {
-            source: '/',
-            destination: '/login',
-            permanent: false, // ou true se for um redirecionamento permanente
-         },
-      ];
-   },
    reactStrictMode: false,
    images: {
       unoptimized: true,

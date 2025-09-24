@@ -6,7 +6,7 @@ import { saveToken } from '@/lib/api/utils/token';
 
 type NextAuthProviderProps = {
    children: ReactNode;
-   session: Session | null;
+   session?: Session | null;
 };
 export function NextAuthProvider(props: NextAuthProviderProps) {
    const { children, session } = props;
@@ -17,9 +17,5 @@ export function NextAuthProvider(props: NextAuthProviderProps) {
       savedTokenRef.current = true;
    }
 
-   return (
-      <SessionProvider session={session} refetchOnWindowFocus={false}>
-         {children}
-      </SessionProvider>
-   );
+   return <SessionProvider refetchOnWindowFocus={false}>{children}</SessionProvider>;
 }

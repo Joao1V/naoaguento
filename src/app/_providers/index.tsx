@@ -5,14 +5,8 @@ import { auth } from '@/app/api/auth';
 import { AuthenticationService } from '@/services/authentication';
 
 export default async function Providers({ children }: { children: ReactNode }) {
-   const session = await auth();
-
-   if (session) {
-      const updatedSession = await AuthenticationService.me();
-      session.user = updatedSession.object;
-   }
    return (
-      <NextAuthProvider session={session}>
+      <NextAuthProvider session={null}>
          <ReactQueryProvider>{children}</ReactQueryProvider>
       </NextAuthProvider>
    );

@@ -10,6 +10,7 @@ export const authOptions: NextAuthOptions = {
       strategy: 'jwt',
       maxAge: SESSION_MAX_AGE,
    },
+   debug: true,
    pages: {
       signIn: '/login',
    },

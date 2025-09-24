@@ -37,6 +37,11 @@ const middleware = withAuth(
             return true;
          },
       },
+      cookies: {
+         sessionToken: {
+            name: COOKIE_NAME_LAST_MONITORED_COMPANY,
+         },
+      },
    },
 );
 

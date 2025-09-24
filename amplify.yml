@@ -1,39 +1,22 @@
-
 version: 1
 frontend:
   phases:
     preBuild:
       commands:
-        - echo "=== Instalando pnpm ==="
-        - npm install -g pnpm
-        - echo "=== Versão do pnpm instalada ==="
-        - pnpm --version
-        - echo "=== Instalando dependências ==="
-        - pnpm install
-        - echo "=== Listando variáveis de ambiente disponíveis ==="
-        - echo "NODE_ENV: $NODE_ENV"
-        - echo "AWS_BRANCH: $AWS_BRANCH"
-        - echo "AWS_REGION: $AWS_REGION"
-        - echo "=== Verificando variáveis do NextAuth ==="
-        - echo "NEXTAUTH_SECRET: $NEXTAUTH_SECRET"
-        - echo "NEXTAUTH_URL: $NEXTAUTH_URL"
-        - echo "NEXTAUTH_URL_INTERNAL: $NEXTAUTH_URL_INTERNAL"
-        - echo "=== Outras variáveis customizadas ==="
-        - echo "NEXT_PUBLIC_API_URL: $NEXT_PUBLIC_API_URL"
-        - echo "=== Listando arquivos .env encontrados ==="
-        - ls -la | grep ".env" || echo "Nenhum arquivo .env encontrado"
+        - echo "=== Configurando Node.js 20 e pnpm via Corepack ==="
+        - npm install nvm
+        - npm install pnpm
+        - nvm install 20
+        - nvm use 20
+        - node -v
+        - pnpm -v
+        - echo "=== Instalando dependências (frozen lockfile) ==="
+        - pnpm install --frozen-lockfile
     build:
       commands:
-        - echo "=== Iniciando build do Next.js ==="
-        - echo "Branch atual: $AWS_BRANCH"
-        - echo "Região AWS: $AWS_REGION"
-        - echo "=== Verificação final das variáveis NextAuth antes do build ==="
-        - echo "NEXTAUTH_SECRET está definida: $(if [ -n "$NEXTAUTH_SECRET" ]; then echo "✅ SIM"; else echo "❌ NÃO"; fi)"
-        - echo "NEXTAUTH_URL está definida: $(if [ -n "$NEXTAUTH_URL" ]; then echo "✅ SIM ($NEXTAUTH_URL)"; else echo "❌ NÃO"; fi)"
-        - pnpm run build
+        - echo "=== Iniciando build do Next.js (sem Turbopack) ==="
+        - pnpm exec next build
         - echo "=== Build concluído com sucesso ==="
-        - echo "=== Listando conteúdo do diretório .next ==="
-        - ls -la .next/
   artifacts:
     baseDirectory: .next
     files:

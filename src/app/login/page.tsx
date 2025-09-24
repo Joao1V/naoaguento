@@ -2,11 +2,15 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import md5 from 'md5';
-import { useSearchParams } from 'next/navigation';
-import { signIn } from 'next-auth/react';
-import { useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { signIn, useSession } from 'next-auth/react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+import { saveToken } from '@/lib/api/utils/token';
+import { apiNext } from '@/lib/api-next';
+import { OrganizationService } from '@/services/organization';
+import { MonitoredCompanyService } from '@/services/organization/monitored-company';
 
 const LoginSchema = z.object({
    login: z.string().min(1, 'Informe o login.'),
@@ -18,8 +22,10 @@ type LoginFormValues = z.infer<typeof LoginSchema>;
 export default function LoginPage() {
    const [genericError, setGenericError] = useState<string | null>(null);
    const searchParams = useSearchParams();
-
-   const callbackUrl = searchParams.get('callbackUrl') || '/painel/dashboard';
+   const router = useRouter();
+   const { data: session, status } = useSession();
+   const [isLoading, setIsLoading] = useState(false);
+   const callbackUrl = searchParams.get('callbackUrl') || '/painel';
 
    const {
       register,
@@ -34,6 +40,7 @@ export default function LoginPage() {
 
    const onSubmit = handleSubmit(async (data) => {
       setGenericError(null);
+      setIsLoading(true);
 
       const hashedPassword = md5(data.password);
       const login = data.login;
@@ -46,12 +53,59 @@ export default function LoginPage() {
       });
 
       if (res?.ok) {
-         window.location.href = res.url || callbackUrl;
       } else {
          setGenericError('Credenciais inválidas. Tente novamente.');
       }
    });
 
+   const afterLogin = async () => {
+      try {
+         const [org, monitoredCompanyPaginated] = await Promise.all([
+            OrganizationService.get(),
+            MonitoredCompanyService.get(),
+         ]);
+
+         const hasOrg = (org?.data?.length || 0) > 0;
+         const hasCompany = (monitoredCompanyPaginated?.data?.length || 0) > 0;
+
+         setIsLoading(false);
+         if (!hasOrg) {
+            router.replace('/painel/criar/organizacao');
+            return;
+         }
+
+         if (!hasCompany) {
+            router.replace('/painel/criar/empresa');
+            return;
+         }
+
+         const identifier = monitoredCompanyPaginated?.data?.[0]?.identifier;
+
+         if (identifier) {
+            // Save last accessed monitored company in httpOnly cookie via API route
+            try {
+               await apiNext.post('/session/company', { identifier });
+            } catch (e) {
+               // ignore cookie errors
+            }
+            router.replace(`/painel/${identifier}/dashboard`);
+            return;
+         }
+         const redirectUrl = callbackUrl || '/painel';
+
+         router.replace(redirectUrl);
+      } catch (e) {
+         // If something goes wrong, at least go to painel root
+         router.replace(callbackUrl || `/painel`);
+      }
+   };
+
+   useEffect(() => {
+      if (status === 'authenticated') {
+         saveToken(session?.token);
+         afterLogin();
+      }
+   }, [status]);
    return (
       <div style={{ minHeight: '100dvh', display: 'grid', placeItems: 'center', padding: 16 }}>
          <form onSubmit={onSubmit} style={{ width: 320, display: 'grid', gap: 12 }}>
@@ -92,10 +146,10 @@ export default function LoginPage() {
             {genericError && <div style={{ color: '#c00', fontSize: 14 }}>{genericError}</div>}
             <button
                type="submit"
-               disabled={isSubmitting}
-               style={{ padding: 10, borderRadius: 8, background: '#111', color: '#fff' }}
+               disabled={isSubmitting || isLoading}
+               className={'btn btn-primary'}
             >
-               {isSubmitting ? 'Entrando...' : 'Entrar'}
+               {isSubmitting || isLoading ? 'Entrando...' : 'Entrar'}
             </button>
          </form>
       </div>

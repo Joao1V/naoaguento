@@ -1,6 +1,6 @@
 import type { NextAuthOptions } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
-import { NEXTAUTH_PREFIX_COOKIE_NAME, SESSION_MAX_AGE } from '@/app/api/helpers/constants';
+import { NEXTAUTH_PREFIX_COOKIE_NAME } from '@/app/api/helpers/constants';
 import { IS_PRODUCTION } from '@/constants/env';
 import { AuthenticationService } from '@/services/authentication';
 
@@ -8,7 +8,7 @@ export const authOptions: NextAuthOptions = {
    secret: process.env.NEXTAUTH_SECRET,
    session: {
       strategy: 'jwt',
-      maxAge: SESSION_MAX_AGE,
+      maxAge: 60 * 60 * 24 * 30,
    },
    debug: true,
    pages: {

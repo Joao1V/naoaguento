@@ -1,14 +1,17 @@
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
+import '@/lib/metronic/_init_metronic.scss';
+
+import type { ReactNode } from 'react';
 import Providers from '@/app/_providers';
 
 const geistSans = Geist({
-   variable: '--font-geist-sans',
+   variable: '--primary-font-family',
    subsets: ['latin'],
 });
 
 const geistMono = Geist_Mono({
-   variable: '--font-geist-mono',
+   variable: '--secondary-font-family',
    subsets: ['latin'],
 });
 
@@ -21,11 +24,17 @@ export const metadata: Metadata = {
 export default function RootLayout({
    children,
 }: Readonly<{
-   children: React.ReactNode;
+   children: ReactNode;
 }>) {
    return (
-      <html lang="en">
-         <body className={`${geistSans.variable} ${geistMono.variable}`}>
+      <html lang="pt-BR" data-bs-theme="light">
+         <body
+            data-kt-sticky="true"
+            cz-shortcut-listen="true"
+            data-kt-sticky-name="app-header-sticky"
+            suppressHydrationWarning
+            className={`${geistSans.variable} ${geistMono.variable} app-default`}
+         >
             <Providers>{children}</Providers>
          </body>
       </html>
